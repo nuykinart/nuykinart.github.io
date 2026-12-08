@@ -14,7 +14,7 @@ bio.html            Biography (collage layout)
 graphics.html       Graphics gallery — albums with tag filters and a lightbox.
                     The most developed page; use it as the model for painting.html.
 painting.html       Painting gallery (static grid for now, to be rebuilt like graphics)
-misc.html           Placeholder
+misc.html           "Всякое": the story "Утро Золотого Века" with scans of its manuscript
 
 css/
   styles.css        Base styles + collage layout (.image-container, .image-wrapper)
