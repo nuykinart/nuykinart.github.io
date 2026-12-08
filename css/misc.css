@@ -1,0 +1,95 @@
+.story {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 10px 24px 80px;
+    color: #2b2622;
+}
+
+.story-title {
+    font-family: 'Shantell Sans', cursive;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 36px;
+    line-height: 1.2;
+    text-align: center;
+    margin: 0 0 6px;
+}
+
+.story-kind {
+    font-family: 'Shantell Sans', cursive;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 17px;
+    text-align: center;
+    color: #8a7f74;
+    margin: 0 0 36px;
+}
+
+.story-text p {
+    font-family: 'Geologica', sans-serif;
+    font-weight: 300;
+    font-size: 19px;
+    line-height: 1.7;
+    margin: 0;
+    text-indent: 1.6em;
+    hyphens: auto;
+}
+
+.story-text p.story-ending {
+    margin-top: 1.7em;
+}
+
+.manuscript {
+    margin-top: 56px;
+    padding-top: 28px;
+    border-top: 1px solid #e0d3c0;
+}
+
+.manuscript-label {
+    font-family: 'Shantell Sans', cursive;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 17px;
+    text-align: center;
+    color: #8a7f74;
+    margin: 0 0 20px;
+}
+
+.manuscript-pages {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
+
+.manuscript-pages a {
+    flex: 1 1 0;
+    max-width: 190px;
+    cursor: zoom-in;
+    box-shadow: 0 2px 10px rgba(60, 40, 20, 0.18);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.manuscript-pages a:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 18px rgba(60, 40, 20, 0.22);
+}
+
+.manuscript-pages img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+@media (max-width: 600px) {
+    .story-title {
+        font-size: 28px;
+    }
+
+    .story-text p {
+        font-size: 17px;
+    }
+
+    .manuscript-pages {
+        gap: 10px;
+    }
+}
