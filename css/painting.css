@@ -4,3 +4,13 @@
 .gallery-grid {
     margin-top: 130px;
 }
+
+@media (max-width: 700px) {
+    .gallery-grid {
+        margin-top: 0;
+    }
+
+    .image-container > .gallery-container {
+        padding: 0 0 40px;
+    }
+}

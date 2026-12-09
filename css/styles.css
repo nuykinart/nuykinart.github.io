@@ -42,7 +42,7 @@ body {
     height 0.3s ease;
 }
 
-.image-wrapper[onclick],
+a.image-wrapper,
 #title-wrapper {
     cursor: pointer;
 }
@@ -74,4 +74,64 @@ body {
     font-family: 'Shantell Sans', cursive;
     font-style: italic;
     font-weight: 500;
+}
+
+/* Phones: the collage is too small to read when scaled down as a whole,
+   so its pieces are laid out in normal flow instead. !important is needed
+   because positions and sizes are set inline (HTML and collage.js). */
+@media (max-width: 700px) {
+    .image-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        margin: 0;
+        padding: 12px 16px 32px;
+        aspect-ratio: auto;
+        height: auto;
+    }
+
+    .image-container > .image-wrapper {
+        position: static !important;
+        width: 52px !important;
+        height: auto !important;
+    }
+
+    .image-container > .image-wrapper.no-hover,
+    .page-home .image-container > .image-wrapper {
+        width: 44% !important;
+        order: 3;
+    }
+
+    /* Side margins fill the row, so the title sits alone above the pictures. */
+    .page-home .image-container > #title-wrapper {
+        width: 60% !important;
+        margin: 8px 20%;
+        order: 0;
+    }
+
+    .content-placeholder,
+    .image-container > .gallery-container {
+        flex-basis: 100%;
+        order: 2;
+    }
+
+    .text-wrapper {
+        position: static !important;
+        max-width: none !important;
+        margin: 0 0 1em;
+        font-size: 17px !important;
+        line-height: 1.6;
+    }
+
+    .text-wrapper p {
+        margin: 0;
+    }
+
+    .text-wrapper:first-child {
+        font-size: 30px !important;
+        text-align: center;
+    }
 }

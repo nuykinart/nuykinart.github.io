@@ -78,6 +78,8 @@ h1 {
     border-radius: 10px;
     box-shadow: 0 4px 6px rgba(0,0,0,0.1);
     transition: transform 0.3s ease;
+    /* Visible while the image loads and around works shown uncropped */
+    background: #f3e9da;
 }
 
 .gallery-item:hover {
@@ -89,6 +91,19 @@ h1 {
     height: 300px;
     object-fit: cover;
     cursor: zoom-in;
+}
+
+/* Artworks are shown whole; only album covers are cropped to fill the card */
+.gallery-item a img {
+    object-fit: contain;
+}
+
+.album-title {
+    grid-column: 1 / -1;
+    font-family: 'Geologica', sans-serif;
+    font-weight: 400;
+    font-size: 22px;
+    color: #2b2622;
 }
 
 .image-info {
@@ -107,6 +122,13 @@ h1 {
     opacity: 1;
 }
 
+/* Touch screens have no hover, so captions are always shown there */
+@media (hover: none) {
+    .image-info {
+        opacity: 1;
+    }
+}
+
 /* Настройка Lightbox2: Скрываем крестик */
 .lb-close {
     display: none !important;
@@ -120,7 +142,10 @@ h1 {
 /* Адаптив */
 @media (max-width: 768px) {
     .nav-bottom {
-        flex-wrap: wrap;
+        /* One row scrolled sideways, so the tags do not cover the pictures */
+        justify-content: flex-start;
+        overflow-x: auto;
+        scrollbar-width: none;
         gap: 10px;
         padding: 10px;
     }
@@ -128,5 +153,7 @@ h1 {
     .nav-item {
         font-size: 12px;
         padding: 8px 15px;
+        white-space: nowrap;
+        flex-shrink: 0;
     }
 }

@@ -2,8 +2,17 @@ function animateTransition(url) {
     document.body.classList.add('fade-out');
     setTimeout(() => {
         location.href = url;
-    }, 500); // Duration of the fade-out animation
+    }, 250); // Duration of the fade-out animation
 }
+
+// Navigation pictures are real links; a plain click fades the page out first,
+// while modified clicks (new tab, new window) keep the browser's behaviour.
+document.addEventListener('click', (event) => {
+    const link = event.target.closest('a.image-wrapper');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    animateTransition(link.href);
+});
 
 document.addEventListener('DOMContentLoaded', () => {
     const titleWrapper = document.getElementById('title-wrapper');

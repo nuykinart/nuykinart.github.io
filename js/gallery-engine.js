@@ -9,6 +9,7 @@
  *   #            → album list
  *   #<albumId>   → album view
  *   #<albumId>/N → album view with image N (1-based index in the full album) opened
+ *   ?tag=<tag> appended to either album form → album filtered by that tag
  */
 document.addEventListener('DOMContentLoaded', function () {
     const galleryGrid = document.querySelector('.gallery-grid');
@@ -31,7 +32,11 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     let currentAlbumId = null;
+    let currentTag = 'all';
     let suppressEndStateUpdate = false;
+    // True while the open lightbox owns a history entry added by a click on a
+    // thumbnail; closing it then goes back instead of adding another entry.
+    let lightboxAddedHistoryEntry = false;
     // Maps the position of each rendered (possibly filtered) item to its index
     // in the full album, so URLs stay valid regardless of the active tag filter.
     let renderedFullIndexes = [];
@@ -96,13 +101,21 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function parseHash() {
-        const hash = location.hash.slice(1);
+        const [hash, query = ''] = location.hash.slice(1).split('?');
         if (!hash) return { view: 'root' };
+        const tag = query.startsWith('tag=') ? safeDecode(query.slice(4)) : 'all';
         const slashIdx = hash.indexOf('/');
-        if (slashIdx === -1) return { view: 'album', albumId: safeDecode(hash), imageIndex: null };
+        if (slashIdx === -1) return { view: 'album', albumId: safeDecode(hash), imageIndex: null, tag };
         const albumId = safeDecode(hash.substring(0, slashIdx));
         const imageIndex = parseInt(hash.substring(slashIdx + 1), 10);
-        return { view: 'album', albumId, imageIndex: isNaN(imageIndex) ? null : imageIndex };
+        return { view: 'album', albumId, imageIndex: isNaN(imageIndex) ? null : imageIndex, tag };
+    }
+
+    // Hash for an album (optionally with an opened image), keeping the active tag filter.
+    function albumHash(albumId, imageIndex) {
+        const image = imageIndex != null ? `/${imageIndex}` : '';
+        const tag = currentTag !== 'all' ? `?tag=${encodeURIComponent(currentTag)}` : '';
+        return `#${encodeURIComponent(albumId)}${image}${tag}`;
     }
 
     function closeLightbox() {
@@ -136,9 +149,14 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!suppressEndStateUpdate) {
                 const state = parseHash();
                 if (state.imageIndex != null) {
-                    history.pushState(null, '', `#${encodeURIComponent(state.albumId)}`);
+                    if (lightboxAddedHistoryEntry) {
+                        history.back();
+                    } else {
+                        history.replaceState(null, '', albumHash(state.albumId));
+                    }
                 }
             }
+            lightboxAddedHistoryEntry = false;
         };
 
         const originalChangeImage = lightbox.changeImage.bind(lightbox);
@@ -147,7 +165,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const state = parseHash();
             if (state.view === 'album') {
                 const fullIndex = renderedFullIndexes[imageIndex] ?? imageIndex;
-                history.replaceState(null, '', `#${encodeURIComponent(state.albumId)}/${fullIndex + 1}`);
+                history.replaceState(null, '', albumHash(state.albumId, fullIndex + 1));
             }
         };
     }
@@ -160,15 +178,15 @@ document.addEventListener('DOMContentLoaded', function () {
         } else if (state.view === 'album') {
             if (state.imageIndex != null) {
                 if (currentAlbumId !== state.albumId) {
-                    renderAlbumView(state.albumId);
+                    renderAlbumView(state.albumId, state.tag);
                     setTimeout(() => openLightboxAt(state.imageIndex), 150);
                 } else {
                     openLightboxAt(state.imageIndex);
                 }
             } else {
                 closeLightbox();
-                if (currentAlbumId !== state.albumId) {
-                    renderAlbumView(state.albumId);
+                if (currentAlbumId !== state.albumId || currentTag !== state.tag) {
+                    renderAlbumView(state.albumId, state.tag);
                 }
             }
         }
@@ -203,10 +221,11 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    function renderAlbumView(albumId) {
+    function renderAlbumView(albumId, tag = 'all') {
         currentAlbumId = albumId;
+        currentTag = tag;
         renderAlbumNav(albumId);
-        renderGallery(albumId, 'all');
+        renderGallery(albumId, tag);
     }
 
     function renderGallery(albumId, filterTag) {
@@ -222,6 +241,11 @@ document.addEventListener('DOMContentLoaded', function () {
             galleryGrid.innerHTML = '<div class="gallery-empty">Нет изображений для этого тега.</div>';
             return;
         }
+
+        const heading = document.createElement('h2');
+        heading.className = 'album-title';
+        heading.textContent = getAlbumMeta(albumId).title;
+        galleryGrid.appendChild(heading);
 
         filtered.forEach(item => {
             const galleryItem = document.createElement('div');
@@ -247,7 +271,8 @@ document.addEventListener('DOMContentLoaded', function () {
             const links = jQuery(galleryGrid).find('a[data-lightbox]').toArray();
             const pos = links.indexOf(this);
             const fullIndex = renderedFullIndexes[pos] ?? pos;
-            history.pushState(null, '', `#${encodeURIComponent(albumId)}/${fullIndex + 1}`);
+            history.pushState(null, '', albumHash(albumId, fullIndex + 1));
+            lightboxAddedHistoryEntry = true;
             lightbox.start(jQuery(this));
             return false;
         });
@@ -266,9 +291,11 @@ document.addEventListener('DOMContentLoaded', function () {
         navBottom.appendChild(backBtn);
 
         const allBtn = document.createElement('div');
-        allBtn.className = 'nav-item active';
+        allBtn.className = currentTag === 'all' ? 'nav-item active' : 'nav-item';
         allBtn.textContent = 'Все';
         allBtn.addEventListener('click', () => {
+            currentTag = 'all';
+            history.replaceState(null, '', albumHash(albumId));
             renderGallery(albumId, 'all');
             setActiveBtn(allBtn);
         });
@@ -282,9 +309,11 @@ document.addEventListener('DOMContentLoaded', function () {
             return a.localeCompare(b);
         }).forEach(tag => {
             const navItem = document.createElement('div');
-            navItem.className = 'nav-item';
+            navItem.className = tag === currentTag ? 'nav-item active' : 'nav-item';
             navItem.textContent = tag;
             navItem.addEventListener('click', () => {
+                currentTag = tag;
+                history.replaceState(null, '', albumHash(albumId));
                 renderGallery(albumId, tag);
                 setActiveBtn(navItem);
             });
@@ -300,7 +329,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Initial render based on URL hash
     const initialState = parseHash();
     if (initialState.view === 'album') {
-        renderAlbumView(initialState.albumId);
+        renderAlbumView(initialState.albumId, initialState.tag);
         if (initialState.imageIndex != null) {
             setTimeout(() => openLightboxAt(initialState.imageIndex), 150);
         }

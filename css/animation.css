@@ -38,7 +38,7 @@
 }
 
 body.fade-out {
-    animation: fadeOut 0.5s forwards;
+    animation: fadeOut 0.25s forwards;
 }
 
 @keyframes fadeOut {
@@ -47,5 +47,12 @@ body.fade-out {
     }
     to {
         opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chaos-active,
+    body.fade-out {
+        animation: none;
     }
 }

@@ -4,49 +4,58 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Живопись | Нуйкин Владимир Дмитриевич</title>
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@300..700&family=Geologica:wght@100..900&family=Shantell+Sans:ital,wght@0,300..800;1,300..800&display=swap&subset=cyrillic"
+    <meta name="description" content="Живопись Владимира Дмитриевича Нуйкина: акварели.">
+    <link rel="canonical" href="https://nuykin.art/painting.html">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ru_RU">
+    <meta property="og:title" content="Живопись | Нуйкин Владимир Дмитриевич">
+    <meta property="og:description" content="Живопись Владимира Дмитриевича Нуйкина: акварели.">
+    <meta property="og:url" content="https://nuykin.art/painting.html">
+    <meta property="og:image" content="https://nuykin.art/assets/images/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@100..900&family=Shantell+Sans:ital,wght@0,300..800;1,300..800&display=swap"
           rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" integrity="sha384-MzHT0pgTPI8fjMvEz54yA7HmSVjLLsxl+ytGS13+EOr/L5uLaBakmchzKgDYsSQz" crossorigin="anonymous">
     <link rel="stylesheet" href="/css/styles.css">
     <link rel="stylesheet" href="/css/animation.css">
     <link rel="stylesheet" href="/css/gallery.css">
     <link rel="stylesheet" href="/css/painting.css">
     <link rel="icon" href="/assets/images/favicon.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
 </head>
 <body>
 
 <div class="desktop-layout">
     <div class="image-container">
-        <div class="image-wrapper" style="top: 1%; left: 20%;" onclick="animateTransition('/index.html')">
+        <a class="image-wrapper" style="top: 1%; left: 20%;" href="/">
             <img src="/assets/images/pictograms/main.png" alt="Главная" class="hover-image">
-        </div>
-        <div class="image-wrapper" style="top: 1%; left: 50%;" onclick="animateTransition('/bio.html')">
+        </a>
+        <a class="image-wrapper" style="top: 1%; left: 50%;" href="/bio.html">
             <img src="/assets/images/pictograms/bio.png" alt="Биография" class="hover-image">
-        </div>
-        <div class="image-wrapper" style="top: 1%; left: 60%;" onclick="animateTransition('/graphics.html')">
+        </a>
+        <a class="image-wrapper" style="top: 1%; left: 60%;" href="/graphics.html">
             <img src="/assets/images/pictograms/graphics.png" alt="Графика" class="hover-image">
-        </div>
-        <div class="image-wrapper" style="top: 1%; left: 70%;" onclick="animateTransition('/painting.html')">
+        </a>
+        <a class="image-wrapper" style="top: 1%; left: 70%;" href="/painting.html">
             <img src="/assets/images/pictograms/painting.png" alt="Живопись" class="hover-image">
-        </div>
-        <div class="image-wrapper" style="top: -1%; left: 80%;" onclick="animateTransition('/misc.html')">
+        </a>
+        <a class="image-wrapper" style="top: -1%; left: 80%;" href="/misc.html">
             <img src="/assets/images/pictograms/miscellaneous.png" alt="Всякое" class="hover-image">
-        </div>
+        </a>
         <div class="content-placeholder">
             <div class="text-wrapper"
                  style="top: 2%; left: 27%;"
                  data-original-font-size="62"
             >
-                <p>Живопись</p>
+                <p role="heading" aria-level="1">Живопись</p>
             </div>
         </div>
 
         <div class="gallery-container">
             <div class="gallery-grid">
-                <!-- Пример работы -->
                 <div class="gallery-item">
                     <a href="/assets/images/paintings/DSC_0008.jpeg" data-lightbox="gallery" data-title="Коломна">
-                        <img src="/assets/images/paintings/DSC_0008.jpeg" alt="Коломна">
+                        <img src="/assets/images/paintings/thumbs/DSC_0008.jpeg" alt="Коломна">
                     </a>
                     <div class="image-info">
                         <h3>Коломна</h3>
@@ -55,7 +64,7 @@
                 </div>
                 <div class="gallery-item">
                     <a href="/assets/images/paintings/DSC_0154.jpeg" data-lightbox="gallery" data-title="Дом у почты">
-                        <img src="/assets/images/paintings/DSC_0154.jpeg" alt="Дом у почты">
+                        <img src="/assets/images/paintings/thumbs/DSC_0154.jpeg" alt="Дом у почты">
                     </a>
                     <div class="image-info">
                         <h3>Дом у почты</h3>
@@ -64,7 +73,7 @@
                 </div>
                 <div class="gallery-item">
                     <a href="/assets/images/paintings/DSC_0156.jpeg" data-lightbox="gallery" data-title="Улица Свердлова">
-                        <img src="/assets/images/paintings/DSC_0156.jpeg" alt="Улица Свердлова">
+                        <img src="/assets/images/paintings/thumbs/DSC_0156.jpeg" alt="Улица Свердлова">
                     </a>
                     <div class="image-info">
                         <h3>Улица Свердлова</h3>
@@ -74,17 +83,11 @@
             </div>
         </div>
 
-        <nav class="nav-bottom">
-            <div class="nav-item" data-category="archive">Архив</div>
-            <div class="nav-item" data-category="school">Училище 1967-1971</div>
-            <div class="nav-item" data-category="illustrations">Иллюстрации к Мастеру и Маргарите</div>
-        </nav>
-
     </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" integrity="sha384-vtXRMe3mGCbOeY7l30aIg8H9p3GdeSe4IFlP6G8JMa7o7lXvnz3GFKzPxzJdPfGK" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js" integrity="sha384-hR53BXnoTTIPMFR+l2DwpMhfq11/zHt+ktvNOPrxVvBcr3ZvrdfG9C1A1droYWd5" crossorigin="anonymous"></script>
 <script src="/js/collage.js"></script>
 <script src="/js/animation.js"></script>
 <script>
