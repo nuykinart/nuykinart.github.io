@@ -76,6 +76,15 @@ a.image-wrapper,
     font-weight: 500;
 }
 
+/* Home page: the collage also shrinks to the window height so it fits
+   without scrolling. Its lowest picture ends at about 0.6 of the container
+   width (hover enlargement included), hence 96vh / 0.6. */
+@media (min-width: 701px) {
+    .page-home .image-container {
+        width: min(95%, 160vh);
+    }
+}
+
 /* Phones: the collage is too small to read when scaled down as a whole,
    so its pieces are laid out in normal flow instead. !important is needed
    because positions and sizes are set inline (HTML and collage.js). */
