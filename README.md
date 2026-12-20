@@ -51,8 +51,9 @@ bundle exec jekyll serve
 
 ## Check the layout on phones
 
-`tools/phone-screenshots.mjs` opens every page on three emulated phones
-(iPhone SE and iPhone 15 on the Safari engine, Pixel 7 on Chrome), saves
+`tools/phone-screenshots.mjs` opens every page on five emulated phones
+(iPhone SE and iPhone 15 on the Safari engine, Pixel 7 on Chrome, and the
+last two turned sideways), saves
 screenshots of the top, middle and end of each page, and prints what it can
 measure: sideways overflow, tap targets under 44px, text under 14px and
 pictures that did not load. It needs Node.js and Playwright, installed once:

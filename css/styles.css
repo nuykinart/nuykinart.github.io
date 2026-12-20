@@ -99,8 +99,10 @@ a.image-wrapper,
 
 /* Phones: the collage is too small to read when scaled down as a whole,
    so its pieces are laid out in normal flow instead. !important is needed
-   because positions and sizes are set inline (HTML and collage.js). */
-@media (max-width: 700px) {
+   because positions and sizes are set inline (HTML and collage.js).
+   A phone turned sideways is wider than 700px but only about 400px tall,
+   so it is recognised by its height and gets the same layout. */
+@media (max-width: 700px), (orientation: landscape) and (max-height: 500px) {
     .image-container {
         display: flex;
         flex-wrap: wrap;
@@ -209,5 +211,35 @@ a.image-wrapper,
         font-size: 30px !important;
         text-align: center;
         margin-bottom: 0.4em;
+    }
+}
+
+/* A phone turned sideways: the home pictures stand in one row under the
+   title, and the inner pages keep a readable line length. */
+@media (orientation: landscape) and (max-height: 500px) {
+    .image-container,
+    .graphics-header-container,
+    .gallery-container {
+        max-width: 720px;
+        margin: 0 auto;
+    }
+
+    .page-home .image-container {
+        width: 100%;
+        max-width: none;
+    }
+
+    .page-home .image-container > .image-wrapper {
+        width: 17% !important;
+    }
+
+    /* The four biography drawings fit in one row */
+    .image-container > .image-wrapper.no-hover {
+        width: 22% !important;
+    }
+
+    .page-home .image-container > #title-wrapper {
+        width: 22% !important;
+        margin: 0 39%;
     }
 }

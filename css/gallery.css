@@ -153,7 +153,7 @@ h1 {
 }
 
 /* Адаптив */
-@media (max-width: 768px) {
+@media (max-width: 768px), (orientation: landscape) and (max-height: 500px) {
     .nav-bottom {
         /* One row scrolled sideways, so the tags do not cover the pictures */
         justify-content: flex-start;
@@ -181,9 +181,9 @@ h1 {
         margin-top: 0;
     }
 
-    /* Album covers go two in a row, which halves the scrolling */
+    /* Album covers go two in a row on an upright phone, which halves the scrolling */
     .gallery-grid:has(.album-card) {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
         gap: 12px;
     }
 

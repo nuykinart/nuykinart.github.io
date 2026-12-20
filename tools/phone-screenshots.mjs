@@ -5,13 +5,16 @@
 import { webkit, chromium, devices } from 'playwright';
 import { mkdirSync } from 'node:fs';
 
-const [baseUrl = 'http://127.0.0.1:8000', outDir = 'phone-screenshots'] = process.argv.slice(2);
+// An optional third argument keeps only the phones whose name contains it, e.g. "landscape".
+const [baseUrl = 'http://127.0.0.1:8000', outDir = 'phone-screenshots', only = ''] = process.argv.slice(2);
 mkdirSync(outDir, { recursive: true });
 
 const phones = [
     { name: 'iphone-se', engine: webkit, device: devices['iPhone SE'] },
     { name: 'iphone-15', engine: webkit, device: devices['iPhone 15'] },
     { name: 'pixel-7', engine: chromium, device: devices['Pixel 7'] },
+    { name: 'iphone-15-landscape', engine: webkit, device: devices['iPhone 15 landscape'] },
+    { name: 'pixel-7-landscape', engine: chromium, device: devices['Pixel 7 landscape'] },
 ];
 
 const pages = [
@@ -61,7 +64,7 @@ const measure = () => {
     };
 };
 
-for (const phone of phones) {
+for (const phone of phones.filter(phone => phone.name.includes(only))) {
     const browser = await phone.engine.launch();
     const context = await browser.newContext({ ...phone.device, deviceScaleFactor: 1 });
     for (const [pageName, path] of pages) {
