@@ -11,6 +11,18 @@ body {
     box-sizing: inherit;
 }
 
+html {
+    /* Phones paint a grey flash over tapped links; the pictures have their own blue tint */
+    -webkit-tap-highlight-color: transparent;
+    /* Keeps iOS from enlarging text when the phone is turned sideways */
+    -webkit-text-size-adjust: 100%;
+}
+
+a, .nav-item, .album-card {
+    /* No double-tap zoom on controls, so a tap is not delayed */
+    touch-action: manipulation;
+}
+
 /* Image container */
 .image-container {
     position: relative;
@@ -94,7 +106,8 @@ a.image-wrapper,
         flex-wrap: wrap;
         justify-content: center;
         align-items: center;
-        gap: 12px;
+        /* Narrow columns leave room for five captioned tabs on a 320px screen */
+        gap: 12px 4px;
         width: 100%;
         margin: 0;
         padding: 12px 16px 32px;
@@ -104,7 +117,6 @@ a.image-wrapper,
 
     .image-container > .image-wrapper {
         position: static !important;
-        width: 52px !important;
         height: auto !important;
     }
 
@@ -114,11 +126,65 @@ a.image-wrapper,
         order: 3;
     }
 
+    /* Home page: the collage is centred in the visible part of the screen. */
+    .page-home .image-container {
+        min-height: 100svh;
+        align-content: center;
+        gap: 12px;
+    }
+
     /* Side margins fill the row, so the title sits alone above the pictures. */
     .page-home .image-container > #title-wrapper {
         width: 60% !important;
         margin: 8px 20%;
         order: 0;
+    }
+
+    /* The words drawn inside the pictures are too small to read on a phone,
+       so every link is captioned with its title attribute. */
+    a.image-wrapper[title] {
+        color: #2b2622;
+        text-decoration: none;
+    }
+
+    a.image-wrapper[title]::after {
+        content: attr(title);
+        display: block;
+        text-align: center;
+        font-family: 'Shantell Sans', cursive;
+        font-style: italic;
+        font-weight: 500;
+        font-size: 17px;
+    }
+
+    /* Inner pages: the five pictograms form one row of equal captioned tabs. */
+    body:not(.page-home) .image-container > a.image-wrapper,
+    .nav-icons > a.image-wrapper {
+        flex: 1 1 0;
+        min-width: 0;
+        width: auto !important;
+        min-height: 56px;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 4px;
+    }
+
+    body:not(.page-home) .image-container > a.image-wrapper > img,
+    .nav-icons > a.image-wrapper > img {
+        height: 32px;
+        object-fit: contain;
+    }
+
+    body:not(.page-home) .image-container > a.image-wrapper::after,
+    .nav-icons > a.image-wrapper::after {
+        font-size: clamp(10px, 3vw, 12px);
+        white-space: nowrap;
+    }
+
+    a.image-wrapper[aria-current="page"]::after {
+        color: #0048ff;
     }
 
     .content-placeholder,
@@ -142,5 +208,6 @@ a.image-wrapper,
     .text-wrapper:first-child {
         font-size: 30px !important;
         text-align: center;
+        margin-bottom: 0.4em;
     }
 }

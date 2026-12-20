@@ -49,6 +49,24 @@ bundle install
 bundle exec jekyll serve
 ```
 
+## Check the layout on phones
+
+`tools/phone-screenshots.mjs` opens every page on three emulated phones
+(iPhone SE and iPhone 15 on the Safari engine, Pixel 7 on Chrome), saves
+screenshots of the top, middle and end of each page, and prints what it can
+measure: sideways overflow, tap targets under 44px, text under 14px and
+pictures that did not load. It needs Node.js and Playwright, installed once:
+
+```bash
+cd tools && npm install --no-save playwright && npx playwright install webkit chromium
+```
+
+With the site served locally (see above):
+
+```bash
+node tools/phone-screenshots.mjs http://localhost:8000 phone-screenshots
+```
+
 ## Adding an album to graphics
 
 1. Upload originals to the media host under `<albumId>/`, and 1200px thumbnails

@@ -69,9 +69,11 @@
     transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.manuscript-pages a:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 18px rgba(60, 40, 20, 0.22);
+@media (hover: hover) and (pointer: fine) {
+    .manuscript-pages a:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 18px rgba(60, 40, 20, 0.22);
+    }
 }
 
 .manuscript-pages img {

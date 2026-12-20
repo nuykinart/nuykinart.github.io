@@ -47,9 +47,19 @@
 }
 
 
-/* Сохраняем анимацию наведения */
-.nav-icons .image-wrapper:hover {
-    transform: scale(1.1);
+/* Mouse only: a touch screen keeps hover styles stuck after a tap */
+@media (hover: hover) and (pointer: fine) {
+    .nav-icons .image-wrapper:hover {
+        transform: scale(1.1);
+    }
+
+    .album-card:hover .album-cover {
+        filter: brightness(0.7);
+    }
+
+    .album-card:hover .album-previews {
+        transform: translateY(0);
+    }
 }
 
 /* Адаптивность для галереи */
@@ -71,10 +81,6 @@
     transition: filter 0.35s ease;
 }
 
-.album-card:hover .album-cover {
-    filter: brightness(0.7);
-}
-
 .album-previews {
     position: absolute;
     bottom: 0;
@@ -92,10 +98,6 @@
     aspect-ratio: 1;
     object-fit: cover;
     height: auto;
-}
-
-.album-card:hover .album-previews {
-    transform: translateY(0);
 }
 
 .album-card .image-info {
@@ -117,32 +119,58 @@
     font-weight: 400;
 }
 
-/* Phones: title on its own row, pictograms in one row below it */
-@media (max-width: 600px) {
+/* Phones: pictograms in one row (laid out in styles.css), title on its own row below */
+@media (max-width: 700px) {
     .graphics-header-container {
+        align-items: stretch;
         padding: 12px 16px;
     }
 
     .nav-icons {
-        gap: 12px;
+        gap: 4px;
         margin-bottom: 8px;
-    }
-
-    .nav-icons .image-wrapper {
-        width: 52px;
-    }
-
-    .nav-icons .home-icon {
-        margin-right: 0;
     }
 
     .title-section {
         flex-basis: 100%;
-        order: -1;
-        margin: 0 0 4px;
+        order: 1;
+        margin: 12px 0 4px;
     }
 
     .title-section p {
         font-size: 30px;
+    }
+
+    /* Two covers in a row are too small to carry white text over a busy
+       drawing, so the album name goes under the cover. */
+    .album-card {
+        aspect-ratio: auto;
+    }
+
+    .album-card .album-cover {
+        display: block;
+        height: auto;
+        aspect-ratio: 4 / 3;
+    }
+
+    .album-previews {
+        display: none;
+    }
+
+    .album-card .image-info {
+        position: static;
+        background: none;
+        color: #2b2622;
+        padding: 8px 10px 10px;
+    }
+
+    .album-card .image-info h3 {
+        font-size: 15px;
+        line-height: 1.25;
+    }
+
+    /* The bottom padding keeps the last picture clear of the fixed tag bar */
+    .gallery-container {
+        padding: 4px 16px 90px;
     }
 }

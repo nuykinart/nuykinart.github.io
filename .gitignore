@@ -9,3 +9,6 @@ _site/
 tmp/
 
 .claude/
+
+node_modules/
+phone-screenshots/

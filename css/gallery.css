@@ -45,11 +45,28 @@ h1 {
     font-size: 14px;
 }
 
-.nav-item:hover {
-    transform: translateY(-5px);
-    background: #007bff;
-    color: white;
-    box-shadow: 0 4px 15px rgba(0,123,255,0.3);
+/* The bar is empty on the album list and would only cover the pictures */
+.nav-bottom:empty {
+    display: none;
+}
+
+/* Hover styles are for a mouse only: a touch screen keeps them stuck after a tap */
+@media (hover: hover) and (pointer: fine) {
+    .nav-item:hover {
+        transform: translateY(-5px);
+        background: #007bff;
+        color: white;
+        box-shadow: 0 4px 15px rgba(0,123,255,0.3);
+    }
+
+    .gallery-item:hover {
+        transform: translateY(-5px);
+    }
+}
+
+.nav-item:active,
+.album-card:active {
+    opacity: 0.7;
 }
 
 .nav-item.active {
@@ -80,10 +97,6 @@ h1 {
     transition: transform 0.3s ease;
     /* Visible while the image loads and around works shown uncropped */
     background: #f3e9da;
-}
-
-.gallery-item:hover {
-    transform: translateY(-5px);
 }
 
 .gallery-item img {
@@ -150,10 +163,64 @@ h1 {
         padding: 10px;
     }
 
+    .nav-bottom::-webkit-scrollbar {
+        display: none;
+    }
+
     .nav-item {
-        font-size: 12px;
-        padding: 8px 15px;
+        font-size: 14px;
+        padding: 14px 16px;
         white-space: nowrap;
         flex-shrink: 0;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+
+    .gallery-grid {
+        gap: 20px;
+        margin-top: 0;
+    }
+
+    /* Album covers go two in a row, which halves the scrolling */
+    .gallery-grid:has(.album-card) {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    /* The opened picture is centred on the screen instead of hanging at its top */
+    .lightbox {
+        position: fixed;
+        top: 50% !important;
+        transform: translateY(-50%);
+    }
+
+    /* A work is shown whole at its own proportions, with the caption under it
+       rather than over it. 4/3 only holds the place until the picture loads. */
+    .gallery-item a {
+        display: block;
+    }
+
+    .gallery-item a img {
+        display: block;
+        height: auto;
+        aspect-ratio: auto 4 / 3;
+    }
+
+    .gallery-item:not(.album-card) .image-info {
+        position: static;
+        opacity: 1;
+        background: none;
+        color: #2b2622;
+        padding: 10px 14px 12px;
+    }
+
+    .gallery-item:not(.album-card) .image-info h3 {
+        font-size: 17px;
+    }
+
+    .gallery-item:not(.album-card) .image-info p {
+        font-size: 14px;
+        line-height: 1.4;
+        color: #6b6158;
     }
 }
