@@ -152,6 +152,44 @@ h1 {
     display: none !important;
 }
 
+/* Lightbox2 measures the window once, when a picture opens, and writes the
+   sizes inline. After the phone is turned they are stale: the dark overlay
+   stays as wide as the old screen, which makes the browser zoom the whole
+   page out, and a tall picture no longer fits. These rules size the overlay
+   and the picture from the current screen instead. */
+.lightboxOverlay {
+    position: fixed;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.lb-outerContainer {
+    width: fit-content !important;
+    height: auto !important;
+}
+
+.lightbox .lb-image {
+    width: auto !important;
+    height: auto !important;
+    max-width: calc(100vw - 28px);
+    /* Leaves room for the caption under the picture */
+    max-height: calc(100vh - 110px);
+    max-height: calc(100dvh - 110px);
+}
+
+.lb-dataContainer {
+    width: auto !important;
+    max-width: calc(100vw - 20px);
+}
+
+/* The caption box no longer has the picture's width, so the caption is
+   centred under the picture instead of starting at the screen edge */
+.lb-data .lb-details {
+    float: none;
+    width: 100%;
+    text-align: center;
+}
+
 /* Адаптив */
 @media (max-width: 768px), (orientation: landscape) and (max-height: 500px) {
     .nav-bottom {
