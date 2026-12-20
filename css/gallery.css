@@ -36,6 +36,8 @@ h1 {
 }
 
 .nav-item {
+    border: 0;
+    font-family: inherit;
     cursor: pointer;
     padding: 10px 20px;
     border-radius: 25px;
@@ -90,6 +92,9 @@ h1 {
 }
 
 .gallery-item {
+    display: block;
+    color: inherit;
+    text-decoration: none;
     position: relative;
     overflow: hidden;
     border-radius: 10px;
@@ -142,54 +147,6 @@ h1 {
     }
 }
 
-/* Настройка Lightbox2: Скрываем крестик */
-.lb-close {
-    display: none !important;
-}
-
-/* Скрываем подпись "Изображение X из Y" */
-.lb-number {
-    display: none !important;
-}
-
-/* Lightbox2 measures the window once, when a picture opens, and writes the
-   sizes inline. After the phone is turned they are stale: the dark overlay
-   stays as wide as the old screen, which makes the browser zoom the whole
-   page out, and a tall picture no longer fits. These rules size the overlay
-   and the picture from the current screen instead. */
-.lightboxOverlay {
-    position: fixed;
-    width: 100% !important;
-    height: 100% !important;
-}
-
-.lb-outerContainer {
-    width: fit-content !important;
-    height: auto !important;
-}
-
-.lightbox .lb-image {
-    width: auto !important;
-    height: auto !important;
-    max-width: calc(100vw - 28px);
-    /* Leaves room for the caption under the picture */
-    max-height: calc(100vh - 110px);
-    max-height: calc(100dvh - 110px);
-}
-
-.lb-dataContainer {
-    width: auto !important;
-    max-width: calc(100vw - 20px);
-}
-
-/* The caption box no longer has the picture's width, so the caption is
-   centred under the picture instead of starting at the screen edge */
-.lb-data .lb-details {
-    float: none;
-    width: 100%;
-    text-align: center;
-}
-
 /* Адаптив */
 @media (max-width: 768px), (orientation: landscape) and (max-height: 500px) {
     .nav-bottom {
@@ -225,15 +182,9 @@ h1 {
         gap: 12px;
     }
 
-    /* The opened picture is centred on the screen instead of hanging at its top */
-    .lightbox {
-        position: fixed;
-        top: 50% !important;
-        transform: translateY(-50%);
-    }
-
     /* A work is shown whole at its own proportions, with the caption under it
-       rather than over it. 4/3 only holds the place until the picture loads. */
+       rather than over it. The width and height attributes hold its place
+       until it loads; 4/3 stands in for a picture that has none. */
     .gallery-item a {
         display: block;
     }
@@ -241,6 +192,9 @@ h1 {
     .gallery-item a img {
         display: block;
         height: auto;
+    }
+
+    .gallery-item a img:not([width]) {
         aspect-ratio: auto 4 / 3;
     }
 

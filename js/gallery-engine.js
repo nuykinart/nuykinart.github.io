@@ -3,7 +3,7 @@
  *
  * Expects globals defined before this script:
  *   - galleryConfig, galleryData, albumsData (js/gallery-data.js + js/albums/*.js)
- *   - jQuery and lightbox (CDN)
+ *   - openViewer/closeViewer (js/viewer.js)
  *
  * URL scheme (hash-based, so it works on GitHub Pages):
  *   #            → album list
@@ -21,25 +21,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (!galleryGrid || !navBottom) return;
 
-    if (typeof lightbox !== 'undefined') {
-        lightbox.option({
-            resizeDuration: 200,
-            wrapAround: true,
-            alwaysShowNavOnTouchDevices: false,
-            disableScrolling: true,
-            showImageNumberLabel: false
-        });
-    }
-
     let currentAlbumId = null;
     let currentTag = 'all';
-    let suppressEndStateUpdate = false;
-    // True while the open lightbox owns a history entry added by a click on a
+    // True while the open viewer owns a history entry added by a click on a
     // thumbnail; closing it then goes back instead of adding another entry.
-    let lightboxAddedHistoryEntry = false;
+    let viewerAddedHistoryEntry = false;
     // Maps the position of each rendered (possibly filtered) item to its index
     // in the full album, so URLs stay valid regardless of the active tag filter.
     let renderedFullIndexes = [];
+    // The rendered items themselves, in the same order.
+    let renderedItems = [];
 
     function escapeHtml(value) {
         return String(value).replace(/[&<>"']/g, ch => ({
@@ -118,15 +109,43 @@ document.addEventListener('DOMContentLoaded', function () {
         return `#${encodeURIComponent(albumId)}${image}${tag}`;
     }
 
+    // Closes the viewer without touching the URL (the caller has set it already).
     function closeLightbox() {
-        suppressEndStateUpdate = true;
-        if (typeof lightbox !== 'undefined') lightbox.end();
-        suppressEndStateUpdate = false;
+        closeViewer();
+        viewerAddedHistoryEntry = false;
+    }
+
+    // Opens the viewer on the rendered item at `pos` and keeps the URL in sync
+    // while the reader moves between pictures or closes the viewer.
+    function startViewer(pos) {
+        const albumId = currentAlbumId;
+        const fullIndexes = renderedFullIndexes;
+        openViewer({
+            items: renderedItems.map(item => ({
+                src: resolveFullPath(item.file),
+                thumb: resolveThumbPath(item.file),
+                width: item.width,
+                height: item.height,
+                title: item.title,
+                subtitle: item.subtitle
+            })),
+            index: pos,
+            onChange: index => {
+                history.replaceState(null, '', albumHash(albumId, fullIndexes[index] + 1));
+            },
+            onClose: () => {
+                if (viewerAddedHistoryEntry) {
+                    history.back();
+                } else {
+                    history.replaceState(null, '', albumHash(albumId));
+                }
+                viewerAddedHistoryEntry = false;
+            }
+        });
     }
 
     // imageIndex is 1-based within the full album.
     function openLightboxAt(imageIndex) {
-        if (typeof lightbox === 'undefined') return;
         const fullIndex = imageIndex - 1;
         let pos = renderedFullIndexes.indexOf(fullIndex);
         if (pos === -1 && currentAlbumId !== null) {
@@ -134,40 +153,7 @@ document.addEventListener('DOMContentLoaded', function () {
             renderAlbumView(currentAlbumId);
             pos = renderedFullIndexes.indexOf(fullIndex);
         }
-        const links = galleryGrid.querySelectorAll('a[data-lightbox]');
-        if (pos !== -1 && links[pos]) {
-            lightbox.start(jQuery(links[pos]));
-        }
-    }
-
-    // Patch lightbox to keep the URL in sync when the user closes it
-    // (via overlay/Escape) or navigates between images inside it.
-    if (typeof lightbox !== 'undefined') {
-        const originalEnd = lightbox.end.bind(lightbox);
-        lightbox.end = function () {
-            originalEnd();
-            if (!suppressEndStateUpdate) {
-                const state = parseHash();
-                if (state.imageIndex != null) {
-                    if (lightboxAddedHistoryEntry) {
-                        history.back();
-                    } else {
-                        history.replaceState(null, '', albumHash(state.albumId));
-                    }
-                }
-            }
-            lightboxAddedHistoryEntry = false;
-        };
-
-        const originalChangeImage = lightbox.changeImage.bind(lightbox);
-        lightbox.changeImage = function (imageIndex) {
-            originalChangeImage(imageIndex);
-            const state = parseHash();
-            if (state.view === 'album') {
-                const fullIndex = renderedFullIndexes[imageIndex] ?? imageIndex;
-                history.replaceState(null, '', albumHash(state.albumId, fullIndex + 1));
-            }
-        };
+        if (pos !== -1) startViewer(pos);
     }
 
     window.addEventListener('popstate', () => {
@@ -179,10 +165,8 @@ document.addEventListener('DOMContentLoaded', function () {
             if (state.imageIndex != null) {
                 if (currentAlbumId !== state.albumId) {
                     renderAlbumView(state.albumId, state.tag);
-                    setTimeout(() => openLightboxAt(state.imageIndex), 150);
-                } else {
-                    openLightboxAt(state.imageIndex);
                 }
+                openLightboxAt(state.imageIndex);
             } else {
                 closeLightbox();
                 if (currentAlbumId !== state.albumId || currentTag !== state.tag) {
@@ -195,25 +179,32 @@ document.addEventListener('DOMContentLoaded', function () {
     function renderAlbums() {
         currentAlbumId = null;
         renderedFullIndexes = [];
+        renderedItems = [];
         navBottom.innerHTML = '';
         galleryGrid.innerHTML = '';
 
-        getUniqueAlbumIds().forEach(id => {
+        getUniqueAlbumIds().forEach((id, position) => {
             const meta = getAlbumMeta(id);
             const previewsHtml = getAlbumItems(id).slice(0, 4)
                 .map(item => `<img src="${escapeHtml(resolveThumbPath(item.file))}" alt="" loading="lazy">`)
                 .join('');
 
-            const card = document.createElement('div');
+            // The first covers are on screen at once, so they are not loaded lazily.
+            const loading = position < 4 ? 'eager' : 'lazy';
+            const card = document.createElement('a');
             card.className = 'gallery-item album-card';
+            card.href = `#${encodeURIComponent(id)}`;
             card.innerHTML = `
-                ${meta.cover ? `<img class="album-cover" src="${escapeHtml(meta.cover)}" alt="${escapeHtml(meta.title)}" loading="lazy">` : ''}
+                ${meta.cover ? `<img class="album-cover" src="${escapeHtml(meta.cover)}" alt="" loading="${loading}">` : ''}
                 <div class="album-previews">${previewsHtml}</div>
                 <div class="image-info">
-                    <h3>${escapeHtml(meta.title)}</h3>
+                    <h2>${escapeHtml(meta.title)}</h2>
                 </div>
             `;
-            card.addEventListener('click', () => {
+            card.addEventListener('click', event => {
+                // Modified clicks (new tab, new window) keep the browser's behaviour.
+                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
                 history.pushState(null, '', `#${encodeURIComponent(id)}`);
                 renderAlbumView(id);
             });
@@ -236,6 +227,7 @@ document.addEventListener('DOMContentLoaded', function () {
             ? albumItems
             : albumItems.filter(item => item.tags.includes(filterTag));
         renderedFullIndexes = filtered.map(item => albumItems.indexOf(item));
+        renderedItems = filtered;
 
         if (filtered.length === 0) {
             galleryGrid.innerHTML = '<div class="gallery-empty">Нет изображений для этого тега.</div>';
@@ -251,8 +243,8 @@ document.addEventListener('DOMContentLoaded', function () {
             const galleryItem = document.createElement('div');
             galleryItem.className = 'gallery-item';
             galleryItem.innerHTML = `
-                <a href="${escapeHtml(resolveFullPath(item.file))}" data-lightbox="gallery" data-title="${escapeHtml(item.title)}">
-                    <img src="${escapeHtml(resolveThumbPath(item.file))}" alt="${escapeHtml(item.title)}" loading="lazy">
+                <a href="${escapeHtml(resolveFullPath(item.file))}">
+                    <img src="${escapeHtml(resolveThumbPath(item.file))}" alt="${escapeHtml(item.title)}" loading="lazy"${item.width && item.height ? ` width="${item.width}" height="${item.height}"` : ''}>
                 </a>
                 <div class="image-info">
                     <h3>${escapeHtml(item.title)}</h3>
@@ -262,26 +254,22 @@ document.addEventListener('DOMContentLoaded', function () {
             galleryGrid.appendChild(galleryItem);
         });
 
-        // Open the lightbox ourselves so the URL reflects the opened image.
-        // `return false` stops propagation, keeping lightbox's own delegated
-        // handler from starting a second time.
-        jQuery(galleryGrid).find('a[data-lightbox]').on('click', function (e) {
-            if (typeof lightbox === 'undefined') return;
-            e.preventDefault();
-            const links = jQuery(galleryGrid).find('a[data-lightbox]').toArray();
-            const pos = links.indexOf(this);
-            const fullIndex = renderedFullIndexes[pos] ?? pos;
-            history.pushState(null, '', albumHash(albumId, fullIndex + 1));
-            lightboxAddedHistoryEntry = true;
-            lightbox.start(jQuery(this));
-            return false;
+        // A tap on a thumbnail opens the viewer and puts the picture into the URL.
+        galleryGrid.querySelectorAll('.gallery-item > a').forEach((link, pos) => {
+            link.addEventListener('click', event => {
+                event.preventDefault();
+                history.pushState(null, '', albumHash(albumId, renderedFullIndexes[pos] + 1));
+                viewerAddedHistoryEntry = true;
+                startViewer(pos);
+            });
         });
     }
 
     function renderAlbumNav(albumId) {
         navBottom.innerHTML = '';
 
-        const backBtn = document.createElement('div');
+        const backBtn = document.createElement('button');
+        backBtn.type = 'button';
         backBtn.className = 'nav-item';
         backBtn.textContent = '← Альбомы';
         backBtn.addEventListener('click', () => {
@@ -290,7 +278,8 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         navBottom.appendChild(backBtn);
 
-        const allBtn = document.createElement('div');
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
         allBtn.className = currentTag === 'all' ? 'nav-item active' : 'nav-item';
         allBtn.textContent = 'Все';
         allBtn.addEventListener('click', () => {
@@ -308,7 +297,8 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!isNaN(a) && !isNaN(b)) return b - a;
             return a.localeCompare(b);
         }).forEach(tag => {
-            const navItem = document.createElement('div');
+            const navItem = document.createElement('button');
+            navItem.type = 'button';
             navItem.className = tag === currentTag ? 'nav-item active' : 'nav-item';
             navItem.textContent = tag;
             navItem.addEventListener('click', () => {
@@ -331,7 +321,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (initialState.view === 'album') {
         renderAlbumView(initialState.albumId, initialState.tag);
         if (initialState.imageIndex != null) {
-            setTimeout(() => openLightboxAt(initialState.imageIndex), 150);
+            openLightboxAt(initialState.imageIndex);
         }
     } else {
         renderAlbums();

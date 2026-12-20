@@ -108,15 +108,14 @@
     padding-bottom: 30px;
 }
 
-.album-card .image-info h3,
+.album-card .image-info h2,
 .gallery-item .image-info h3 {
     font-family: 'Geologica', sans-serif;
     font-weight: 400;
 }
 
-.lb-data .lb-caption {
-    font-family: 'Geologica', sans-serif;
-    font-weight: 400;
+.album-card .image-info h2 {
+    font-size: 1.17em;
 }
 
 /* Phones: pictograms in one row (laid out in styles.css), title on its own row below */
@@ -164,7 +163,7 @@
         padding: 8px 10px 10px;
     }
 
-    .album-card .image-info h3 {
+    .album-card .image-info h2 {
         font-size: 15px;
         line-height: 1.25;
     }

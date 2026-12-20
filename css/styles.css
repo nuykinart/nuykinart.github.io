@@ -88,6 +88,28 @@ a.image-wrapper,
     font-weight: 500;
 }
 
+/* Caption of the picture opened in the viewer (js/viewer.js) */
+.pswp__caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0 16px 14px;
+    text-align: center;
+    font-family: 'Geologica', sans-serif;
+    font-weight: 300;
+    font-size: 14px;
+    line-height: 1.35;
+    color: #d8d2ca;
+    pointer-events: none;
+}
+
+.pswp__caption-title {
+    font-weight: 400;
+    font-size: 16px;
+    color: #fff;
+}
+
 /* Home page: the collage also shrinks to the window height so it fits
    without scrolling. Its lowest picture ends at about 0.6 of the container
    width (hover enlargement included), hence 96vh / 0.6. */

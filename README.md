@@ -11,17 +11,16 @@ Artwork images are hosted separately at `https://media.nuykin.art/` (see `baseUr
 ```
 index.html          Landing page (collage of hand-drawn links)
 bio.html            Biography (collage layout)
-graphics.html       Graphics gallery — albums with tag filters and a lightbox.
+graphics.html       Graphics gallery — albums with tag filters and a full-screen viewer.
                     The most developed page; use it as the model for painting.html.
-painting.html       Painting gallery (static grid for now, to be rebuilt like graphics)
+painting.html       Painting: an "in progress" notice for now, to be rebuilt like graphics
 misc.html           "Всякое": the story "Утро Золотого Века" with scans of its manuscript
 
 css/
   styles.css        Base styles + collage layout (.image-container, .image-wrapper)
   animation.css     Page-transition fade and the "chaos" click animation
-  gallery.css       Shared gallery styles: grid, cards, bottom nav, lightbox tweaks
+  gallery.css       Shared gallery styles: grid, cards, bottom nav
   graphics.css      graphics.html specifics: header with nav icons, album cards
-  painting.css      painting.html specifics
 
 js/
   collage.js        Collage pages: proportional scaling + blue hover tint
@@ -29,7 +28,9 @@ js/
   gallery-data.js   Declares galleryConfig/galleryData/albumsData globals
   albums/*.js       One file per album; each pushes into albumsData/galleryData
   gallery-engine.js Renders albums/images, tag filters, hash-based URLs (#album/N),
-                    keeps the lightbox and browser history in sync
+                    keeps the viewer and browser history in sync
+  viewer.js         Full-screen picture viewer on PhotoSwipe (swipe, pinch to zoom);
+                    used by the graphics albums and the manuscript scans on misc.html
 ```
 
 ## Run locally
@@ -79,10 +80,19 @@ node tools/phone-screenshots.mjs http://localhost:8000 phone-screenshots
    exiftool -T -CreateDate -FileName . | sort -k1 | awk -F'\t' '{print $2}'
    ```
 
+   The viewer needs the pixel size of each original before it loads. To list
+   width, height and file name:
+
+   ```shell
+   exiftool -T -ImageWidth -ImageHeight -FileName .
+   ```
+
 2. Create `js/albums/<albumId>.js` following the existing files: one
    `albumsData.push({id, title, cover})` plus `galleryData.push(...)` with
-   `{file, title, subtitle, tags}` per image. `file` starts with `<albumId>/`;
-   that prefix is what groups images into the album.
+   `{file, width, height, title, subtitle, tags}` per image. `file` starts with
+   `<albumId>/`; that prefix is what groups images into the album. `width` and
+   `height` are those of the original; without them the viewer measures the
+   thumbnail first, which is slower.
 
 3. Add `<script src="/js/albums/<albumId>.js"></script>` to `graphics.html`
    (before `gallery-engine.js`).
